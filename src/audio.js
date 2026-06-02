@@ -144,3 +144,91 @@ function playHit() {
   osc.start(t);
   osc.stop(t + 0.12);
 }
+
+function playTommyFire() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+
+  // Short sharp bark
+  const len = Math.floor(audioCtx.sampleRate * 0.04);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.2));
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+
+  const hpf = audioCtx.createBiquadFilter();
+  hpf.type = 'highpass';
+  hpf.frequency.value = 800;
+
+  const g = audioCtx.createGain();
+  g.gain.value = 0.55;
+
+  // Low body thump
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(100, t);
+  osc.frequency.exponentialRampToValueAtTime(45, t + 0.06);
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.35, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  osc.connect(og); og.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + 0.07);
+
+  src.connect(hpf); hpf.connect(g); g.connect(audioCtx.destination);
+  src.start(t);
+}
+
+function playGrenadeThrow() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  // Pin pull click + swoosh
+  const osc = audioCtx.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(800, t);
+  osc.frequency.exponentialRampToValueAtTime(200, t + 0.08);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.15, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + 0.1);
+}
+
+function playExplosion() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+
+  // Long rumble noise burst
+  const dur = 0.6;
+  const bufSize = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+
+  const lpf = audioCtx.createBiquadFilter();
+  lpf.type = 'lowpass';
+  lpf.frequency.value = 600;
+
+  const g = audioCtx.createGain();
+  g.gain.value = 1.2;
+
+  src.connect(lpf); lpf.connect(g); g.connect(audioCtx.destination);
+  src.start(t);
+
+  // Deep boom oscillator
+  const boom = audioCtx.createOscillator();
+  boom.type = 'sine';
+  boom.frequency.setValueAtTime(55, t);
+  boom.frequency.exponentialRampToValueAtTime(18, t + 0.5);
+  const bg = audioCtx.createGain();
+  bg.gain.setValueAtTime(0.9, t);
+  bg.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+  boom.connect(bg); bg.connect(audioCtx.destination);
+  boom.start(t); boom.stop(t + 0.55);
+}

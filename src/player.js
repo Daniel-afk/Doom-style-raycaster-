@@ -9,8 +9,17 @@ const player = {
   angle: PLAYER_START.angle,
   health: 100,
   maxHealth: 100,
-  ammo: 30,
-  maxAmmo: 30,
+  // Rifle (Lee-Enfield)
+  rifleAmmo: 30,
+  maxRifleAmmo: 30,
+  // Tommy gun (Thompson)
+  tommyAmmo: 50,
+  maxTommyAmmo: 50,
+  // Grenades
+  grenadeCount: 3,
+  maxGrenades: 3,
+  // Active weapon
+  weapon: 'rifle',
   shootCooldown: 0,
   bobPhase: 0,
   bobOffset: 0,
@@ -23,6 +32,7 @@ const player = {
 
 const keys = {};
 let mouseDX = 0;
+let mouseDown = false;
 let pointerLocked = false;
 
 function initPlayer() {
@@ -30,7 +40,10 @@ function initPlayer() {
   player.y = PLAYER_START.y;
   player.angle = PLAYER_START.angle;
   player.health = 100;
-  player.ammo = 30;
+  player.rifleAmmo = 30;
+  player.tommyAmmo = 50;
+  player.grenadeCount = 3;
+  player.weapon = 'rifle';
   player.shootCooldown = 0;
   player.bobPhase = 0;
   player.bobOffset = 0;
@@ -38,56 +51,88 @@ function initPlayer() {
   player.dead = false;
   player.damageFlash = 0;
 
-  document.addEventListener('keydown', e => { keys[e.code] = true; });
-  document.addEventListener('keyup',   e => { keys[e.code] = false; });
+  document.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Digit1') switchWeapon('rifle');
+    if (e.code === 'Digit2') switchWeapon('tommy');
+    if (e.code === 'KeyG' && pointerLocked) throwGrenade();
+  });
+  document.addEventListener('keyup', e => { keys[e.code] = false; });
 
   document.addEventListener('mousemove', e => {
     if (pointerLocked) mouseDX += e.movementX;
   });
 
+  document.addEventListener('mousedown', e => {
+    if (e.button === 0) {
+      mouseDown = true;
+      if (pointerLocked) playerShoot();
+    }
+  });
+  document.addEventListener('mouseup', e => {
+    if (e.button === 0) mouseDown = false;
+  });
+
   document.addEventListener('pointerlockchange', () => {
     pointerLocked = !!document.pointerLockElement;
   });
+}
 
-  document.addEventListener('mousedown', e => {
-    if (e.button === 0 && pointerLocked) playerShoot();
-  });
+function switchWeapon(w) {
+  if (player.weapon === w) return;
+  player.weapon = w;
+  player.shootCooldown = 0.2; // brief switch delay
+  player.muzzleFlash = 0;
 }
 
 function playerShoot() {
   if (player.dead) return;
   if (player.shootCooldown > 0) return;
-  if (player.ammo <= 0) return;
-  player.ammo--;
-  player.shootCooldown = 0.65;
-  player.muzzleFlash = 0.08;
-  playRifleShot();
-  checkBulletHit();
+
+  if (player.weapon === 'rifle') {
+    if (player.rifleAmmo <= 0) return;
+    player.rifleAmmo--;
+    player.shootCooldown = 0.65;
+    player.muzzleFlash = 0.09;
+    playRifleShot();
+    checkBulletHit(50);
+  } else {
+    if (player.tommyAmmo <= 0) return;
+    player.tommyAmmo--;
+    player.shootCooldown = 0.09;
+    player.muzzleFlash = 0.06;
+    playTommyFire();
+    checkBulletHit(15);
+  }
 }
 
-function checkBulletHit() {
-  // Raycast forward from player, check enemy collisions
+function checkBulletHit(damage) {
   const dx = Math.cos(player.angle);
   const dy = Math.sin(player.angle);
   let minDist = Infinity;
   let hitEnemy = null;
+
+  // Tommy has a slight spread
+  const spread = player.weapon === 'tommy' ? (Math.random() - 0.5) * 0.08 : 0;
+  const fdx = Math.cos(player.angle + spread);
+  const fdy = Math.sin(player.angle + spread);
 
   for (const e of enemies) {
     if (e.state === 'dead') continue;
     const ex = e.x - player.x;
     const ey = e.y - player.y;
     const dist = Math.sqrt(ex*ex + ey*ey);
-    const dot = (ex * dx + ey * dy) / dist;
-    if (dot < 0.98) continue; // not in front
-    const cross = Math.abs(ex * dy - ey * dx);
-    if (cross < 0.35 && dist < minDist) {
+    const dot = (ex * fdx + ey * fdy) / dist;
+    if (dot < 0.97) continue;
+    const cross = Math.abs(ex * fdy - ey * fdx);
+    if (cross < 0.4 && dist < minDist) {
       minDist = dist;
       hitEnemy = e;
     }
   }
 
   if (hitEnemy) {
-    hitEnemy.health -= 50;
+    hitEnemy.health -= damage;
     if (hitEnemy.health <= 0) hitEnemy.state = 'dead';
   }
 }
@@ -127,11 +172,9 @@ function updatePlayer(dt) {
     if (!isSolid(nx + Math.sign(mx) * COLL_RADIUS, player.y)) player.x = nx;
     if (!isSolid(player.x, ny + Math.sign(my) * COLL_RADIUS)) player.y = ny;
 
-    // Bob
     player.bobPhase += dt * 8;
     player.bobOffset = Math.sin(player.bobPhase) * 4;
 
-    // Footstep
     player.stepTimer += dt;
     if (player.stepTimer > 0.38) {
       player.stepTimer = 0;
@@ -142,6 +185,10 @@ function updatePlayer(dt) {
     player.stepTimer = 0;
   }
 
-  // Shoot with space
-  if (keys['Space']) playerShoot();
+  // Auto-fire: Tommy gun fires while mouse/space held
+  if (player.weapon === 'tommy' && (mouseDown && pointerLocked || keys['Space'])) {
+    playerShoot();
+  } else if (player.weapon === 'rifle' && keys['Space']) {
+    playerShoot();
+  }
 }

@@ -11,14 +11,13 @@ function init() {
   initSprites();
   initPlayer();
   initEnemies();
+  initGrenades();
 
-  // Key bindings
   document.addEventListener('keydown', e => {
     if (e.code === 'KeyM') showMinimap = !showMinimap;
     if (e.code === 'KeyR') restartGame();
   });
 
-  // Start game on canvas click
   document.getElementById('overlay').addEventListener('click', () => startGame());
   document.addEventListener('click', () => {
     if (gameState === 'playing' && !document.pointerLockElement) {
@@ -43,6 +42,7 @@ function restartGame() {
   document.getElementById('victoryScreen').classList.remove('active');
   initPlayer();
   initEnemies();
+  initGrenades();
   gameState = 'playing';
   canvas.requestPointerLock();
   lastTime = performance.now();
@@ -61,11 +61,10 @@ function loop(ts) {
   const dt = Math.min((ts - lastTime) / 1000, 0.05);
   lastTime = ts;
 
-  // Update
   updatePlayer(dt);
   updateEnemies(dt);
+  updateGrenades(dt);
 
-  // Check end conditions
   if (player.dead && gameState === 'playing') {
     gameState = 'dead';
     setTimeout(() => showScreen('deathScreen'), 600);
@@ -77,17 +76,11 @@ function loop(ts) {
     return;
   }
 
-  // Render 3D scene into ImageData
   drawCeilingAndFloor();
   castWalls();
-
-  // Render sprites into same buffer
   renderSprites(renderImgData, zBuffer);
-
-  // Flush pixel buffer to canvas
+  renderGrenadeSprites(renderImgData, zBuffer);
   flushFrame();
-
-  // Draw HUD overlays via canvas 2D API
   drawHud(showMinimap);
 }
 

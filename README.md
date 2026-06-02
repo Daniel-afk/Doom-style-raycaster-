@@ -20,8 +20,11 @@ Navigate a 24×24 WW1 trench map, hunt down 8 German soldiers, and make it out a
 |-------------|--------|
 | `W A S D` | Move |
 | `Mouse` | Look (click canvas to lock cursor) |
-| `Left Click` / `Space` | Fire |
-| `Q` / `E` | Strafe left / right |
+| `Left Click` / `Space` | Fire (hold for Tommy gun auto-fire) |
+| `1` | Equip Lee-Enfield rifle |
+| `2` | Equip Tommy gun |
+| `G` | Throw grenade (3 second fuse) |
+| `Q` / `E` | Rotate left / right |
 | `M` | Toggle minimap |
 | `R` | Restart |
 
@@ -47,11 +50,12 @@ start index.html       # Windows
 | `src/raycaster.js` | DDA raycasting engine — per-column wall strips, fisheye correction, z-buffer |
 | `src/map.js` | 24×24 grid map with mud, wood plank, sandbag, and barbed wire tiles |
 | `src/textures.js` | Procedural 64×64 textures generated at startup (no external images) |
-| `src/player.js` | Movement, pointer-lock mouse look, collision detection, weapon firing |
+| `src/player.js` | Movement, pointer-lock mouse look, collision, dual-weapon system |
 | `src/enemies.js` | Enemy FSM: patrol → chase → attack → dead, with line-of-sight checks |
+| `src/grenades.js` | Grenade physics, 3s fuse, AoE explosion, world-space sprite rendering |
 | `src/sprites.js` | Sprite depth-sorting and z-buffer-clipped billboard rendering |
-| `src/hud.js` | Health bar, ammo counter, Lee-Enfield weapon sprite, minimap overlay |
-| `src/audio.js` | Web Audio API synthesis: rifle shot, footsteps, ambient wind, enemy alert |
+| `src/hud.js` | Health bar, ammo, weapon sprites (rifle + Tommy gun), grenade counter |
+| `src/audio.js` | Web Audio: rifle shot, Tommy fire, grenade throw, explosion, footsteps |
 | `src/game.js` | Game loop, state machine (title / playing / dead / victory) |
 
 ### Engine Details
