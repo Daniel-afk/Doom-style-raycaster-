@@ -1,0 +1,147 @@
+const MOVE_SPEED  = 3.2;
+const ROT_SPEED   = 2.4;
+const COLL_RADIUS = 0.25;
+const FOV         = Math.PI / 2.8;
+
+const player = {
+  x: PLAYER_START.x,
+  y: PLAYER_START.y,
+  angle: PLAYER_START.angle,
+  health: 100,
+  maxHealth: 100,
+  ammo: 30,
+  maxAmmo: 30,
+  shootCooldown: 0,
+  bobPhase: 0,
+  bobOffset: 0,
+  isMoving: false,
+  stepTimer: 0,
+  muzzleFlash: 0,
+  dead: false,
+  damageFlash: 0,
+};
+
+const keys = {};
+let mouseDX = 0;
+let pointerLocked = false;
+
+function initPlayer() {
+  player.x = PLAYER_START.x;
+  player.y = PLAYER_START.y;
+  player.angle = PLAYER_START.angle;
+  player.health = 100;
+  player.ammo = 30;
+  player.shootCooldown = 0;
+  player.bobPhase = 0;
+  player.bobOffset = 0;
+  player.muzzleFlash = 0;
+  player.dead = false;
+  player.damageFlash = 0;
+
+  document.addEventListener('keydown', e => { keys[e.code] = true; });
+  document.addEventListener('keyup',   e => { keys[e.code] = false; });
+
+  document.addEventListener('mousemove', e => {
+    if (pointerLocked) mouseDX += e.movementX;
+  });
+
+  document.addEventListener('pointerlockchange', () => {
+    pointerLocked = !!document.pointerLockElement;
+  });
+
+  document.addEventListener('mousedown', e => {
+    if (e.button === 0 && pointerLocked) playerShoot();
+  });
+}
+
+function playerShoot() {
+  if (player.dead) return;
+  if (player.shootCooldown > 0) return;
+  if (player.ammo <= 0) return;
+  player.ammo--;
+  player.shootCooldown = 0.65;
+  player.muzzleFlash = 0.08;
+  playRifleShot();
+  checkBulletHit();
+}
+
+function checkBulletHit() {
+  // Raycast forward from player, check enemy collisions
+  const dx = Math.cos(player.angle);
+  const dy = Math.sin(player.angle);
+  let minDist = Infinity;
+  let hitEnemy = null;
+
+  for (const e of enemies) {
+    if (e.state === 'dead') continue;
+    const ex = e.x - player.x;
+    const ey = e.y - player.y;
+    const dist = Math.sqrt(ex*ex + ey*ey);
+    const dot = (ex * dx + ey * dy) / dist;
+    if (dot < 0.98) continue; // not in front
+    const cross = Math.abs(ex * dy - ey * dx);
+    if (cross < 0.35 && dist < minDist) {
+      minDist = dist;
+      hitEnemy = e;
+    }
+  }
+
+  if (hitEnemy) {
+    hitEnemy.health -= 50;
+    if (hitEnemy.health <= 0) hitEnemy.state = 'dead';
+  }
+}
+
+function updatePlayer(dt) {
+  if (player.dead) return;
+
+  player.shootCooldown = Math.max(0, player.shootCooldown - dt);
+  player.muzzleFlash   = Math.max(0, player.muzzleFlash - dt);
+  player.damageFlash   = Math.max(0, player.damageFlash - dt);
+
+  // Rotation
+  let rotDir = 0;
+  if (keys['ArrowLeft']  || keys['KeyQ']) rotDir -= 1;
+  if (keys['ArrowRight'] || keys['KeyE']) rotDir += 1;
+  player.angle += rotDir * ROT_SPEED * dt;
+  player.angle += mouseDX * 0.003;
+  mouseDX = 0;
+
+  // Movement
+  let mx = 0, my = 0;
+  const ca = Math.cos(player.angle), sa = Math.sin(player.angle);
+  if (keys['KeyW'] || keys['ArrowUp'])   { mx += ca; my += sa; }
+  if (keys['KeyS'] || keys['ArrowDown']) { mx -= ca; my -= sa; }
+  if (keys['KeyA']) { mx += sa; my -= ca; }
+  if (keys['KeyD']) { mx -= sa; my += ca; }
+
+  player.isMoving = mx !== 0 || my !== 0;
+
+  if (player.isMoving) {
+    const len = Math.sqrt(mx*mx + my*my);
+    mx = mx/len * MOVE_SPEED * dt;
+    my = my/len * MOVE_SPEED * dt;
+
+    const nx = player.x + mx;
+    const ny = player.y + my;
+    if (!isSolid(nx + Math.sign(mx) * COLL_RADIUS, player.y)) player.x = nx;
+    if (!isSolid(player.x, ny + Math.sign(my) * COLL_RADIUS)) player.y = ny;
+
+    // Bob
+    player.bobPhase += dt * 8;
+    player.bobOffset = Math.sin(player.bobPhase) * 4;
+
+    // Footstep
+    player.stepTimer += dt;
+    if (player.stepTimer > 0.38) {
+      player.stepTimer = 0;
+      playFootstep();
+    }
+  } else {
+    player.bobOffset *= 0.85;
+    player.stepTimer = 0;
+  }
+
+  // Shoot with space
+  if (keys['Space']) playerShoot();
+}

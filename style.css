@@ -1,0 +1,98 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0806;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Georgia', serif;
+  color: #c8a96e;
+  overflow: hidden;
+}
+
+#container {
+  position: relative;
+  width: 960px;
+  height: 640px;
+}
+
+#gameCanvas {
+  width: 960px;
+  height: 640px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+  cursor: crosshair;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background: rgba(5, 3, 1, 0.92);
+}
+
+.screen.active {
+  display: flex;
+}
+
+.title-box {
+  text-align: center;
+  padding: 48px 64px;
+  border: 2px solid #6b4f2a;
+  background: rgba(20, 12, 5, 0.85);
+  box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.5);
+}
+
+h1 {
+  font-size: 42px;
+  letter-spacing: 6px;
+  color: #d4a853;
+  text-shadow: 0 0 20px rgba(180,120,40,0.5);
+  margin: 12px 0;
+  font-weight: normal;
+}
+
+.title-year {
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: #8b6a3a;
+  margin: 4px 0 16px;
+}
+
+.title-ornament {
+  font-size: 14px;
+  color: #6b4f2a;
+  letter-spacing: 8px;
+}
+
+.subtitle {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #8b7355;
+  margin: 8px 0;
+}
+
+.instructions {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #6b5a3a;
+  margin: 20px 0 16px;
+  line-height: 2;
+}
+
+.start-prompt {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #c8a96e;
+  animation: pulse 1.5s ease-in-out infinite;
+  margin-top: 16px;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
