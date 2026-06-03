@@ -17,6 +17,7 @@ function initEnemies() {
       waypoints: s.waypoints.map(w => ({ ...w })),
       wpIdx: 0,
       alertPlayed: false,
+      hitTimer: 0,
       deathTimer: 0,
       animFrame: 0,
       animTimer: 0,
@@ -40,6 +41,7 @@ function updateEnemies(dt) {
   for (const e of enemies) {
     if (e.state === 'dead') {
       e.deathTimer = Math.min(1, e.deathTimer + dt);
+      e.hitTimer = 0;
       continue;
     }
 
@@ -48,6 +50,7 @@ function updateEnemies(dt) {
     const dist = Math.sqrt(pdx*pdx + pdy*pdy);
 
     // Animation
+    e.hitTimer  = Math.max(0, e.hitTimer - dt);
     e.animTimer += dt;
     if (e.animTimer > 0.25) { e.animTimer = 0; e.animFrame = (e.animFrame + 1) % 2; }
 
@@ -89,7 +92,13 @@ function updateEnemies(dt) {
       if (dist > ENEMY_ATTACK_DIST * 1.3) {
         e.state = 'chase';
       } else {
-        player.health -= ENEMY_DAMAGE * dt;
+        const dmg = ENEMY_DAMAGE * dt;
+        if (player.armor >= dmg) {
+          player.armor -= dmg;
+        } else {
+          player.health -= dmg - player.armor;
+          player.armor = 0;
+        }
         player.damageFlash = 0.18;
         if (player.health <= 0) {
           player.health = 0;

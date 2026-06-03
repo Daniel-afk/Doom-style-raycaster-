@@ -160,9 +160,17 @@ function renderSprites(imgData, zBuffer) {
         const alpha = fdata[fi + 3];
         if (alpha < 128) continue;
 
-        const r = Math.floor(fdata[fi]   * fogFactor);
-        const g = Math.floor(fdata[fi+1] * fogFactor);
-        const b = Math.floor(fdata[fi+2] * fogFactor);
+        let r = Math.floor(fdata[fi]   * fogFactor);
+        let g = Math.floor(fdata[fi+1] * fogFactor);
+        let b = Math.floor(fdata[fi+2] * fogFactor);
+
+        // Red flash when hit
+        if (e.hitTimer > 0) {
+          const t = e.hitTimer / 0.18;
+          r = Math.min(255, r + Math.floor(120 * t));
+          g = Math.floor(g * (1 - 0.6 * t));
+          b = Math.floor(b * (1 - 0.6 * t));
+        }
 
         pixels[y * sw + stripe] = (255 << 24) | (b << 16) | (g << 8) | r;
       }

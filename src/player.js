@@ -9,6 +9,8 @@ const player = {
   angle: PLAYER_START.angle,
   health: 100,
   maxHealth: 100,
+  armor: 0,
+  maxArmor: 100,
   // Rifle (Lee-Enfield)
   rifleAmmo: 30,
   maxRifleAmmo: 30,
@@ -28,6 +30,7 @@ const player = {
   muzzleFlash: 0,
   dead: false,
   damageFlash: 0,
+  hitMarker: 0,   // flash when bullet connects with enemy
 };
 
 const keys = {};
@@ -40,6 +43,7 @@ function initPlayer() {
   player.y = PLAYER_START.y;
   player.angle = PLAYER_START.angle;
   player.health = 100;
+  player.armor = 0;
   player.rifleAmmo = 30;
   player.tommyAmmo = 50;
   player.grenadeCount = 3;
@@ -50,6 +54,7 @@ function initPlayer() {
   player.muzzleFlash = 0;
   player.dead = false;
   player.damageFlash = 0;
+  player.hitMarker = 0;
 
   document.addEventListener('keydown', e => {
     keys[e.code] = true;
@@ -133,7 +138,14 @@ function checkBulletHit(damage) {
 
   if (hitEnemy) {
     hitEnemy.health -= damage;
-    if (hitEnemy.health <= 0) hitEnemy.state = 'dead';
+    hitEnemy.hitTimer = 0.18;
+    player.hitMarker = 0.25;
+    if (hitEnemy.health <= 0) {
+      hitEnemy.state = 'dead';
+      playKill();
+    } else {
+      playHit();
+    }
   }
 }
 
@@ -143,6 +155,7 @@ function updatePlayer(dt) {
   player.shootCooldown = Math.max(0, player.shootCooldown - dt);
   player.muzzleFlash   = Math.max(0, player.muzzleFlash - dt);
   player.damageFlash   = Math.max(0, player.damageFlash - dt);
+  player.hitMarker     = Math.max(0, player.hitMarker - dt);
 
   // Rotation
   let rotDir = 0;

@@ -232,3 +232,46 @@ function playExplosion() {
   boom.connect(bg); bg.connect(audioCtx.destination);
   boom.start(t); boom.stop(t + 0.55);
 }
+
+function playPickup(type) {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  // Two-tone chime: low note then higher note
+  const freqs = type === 'health'    ? [440, 660] :
+                type === 'armor'     ? [330, 495] :
+                type === 'grenade'   ? [370, 555] :
+                                       [300, 450];
+  freqs.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, t + i * 0.08);
+    g.gain.linearRampToValueAtTime(0.22, t + i * 0.08 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.18);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t + i * 0.08);
+    osc.stop(t + i * 0.08 + 0.2);
+  });
+}
+
+function playKill() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  // Descending thump — more satisfying than a hit
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(200, t);
+  osc.frequency.exponentialRampToValueAtTime(55, t + 0.18);
+
+  const lpf = audioCtx.createBiquadFilter();
+  lpf.type = 'lowpass';
+  lpf.frequency.value = 500;
+
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.45, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+
+  osc.connect(lpf); lpf.connect(g); g.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + 0.2);
+}

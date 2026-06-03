@@ -118,6 +118,27 @@ function drawHealthBar() {
   ctx.fillText(Math.ceil(player.health), x + 22, y + 11);
 }
 
+function drawArmorBar() {
+  if (player.armor <= 0) return;
+  const ctx = hudCtx;
+  const x = 10, y = SCREEN_H - 46;
+  const bw = 80, bh = 10;
+  const arFrac = player.armor / player.maxArmor;
+
+  ctx.strokeStyle = '#4a6a3a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 1, y - 1, bw + 2, bh + 2);
+  ctx.fillStyle = '#0e1a0a';
+  ctx.fillRect(x, y, bw, bh);
+  ctx.fillStyle = '#4a8a40';
+  ctx.fillRect(x, y, Math.floor(bw * arFrac), bh);
+
+  ctx.fillStyle = '#90c870';
+  ctx.font = 'bold 8px monospace';
+  ctx.fillText('ARM', x + 3, y + 8);
+  ctx.fillText(Math.ceil(player.armor), x + 28, y + 8);
+}
+
 function drawAmmoCounter() {
   const ctx = hudCtx;
   const isRifle = player.weapon === 'rifle';
@@ -151,11 +172,11 @@ function drawAmmoCounter() {
 
 function drawGrenadeCounter() {
   const ctx = hudCtx;
-  const gx = 10, gy = SCREEN_H - 48;
+  const gx = 10, gy = SCREEN_H - 64;
 
   ctx.fillStyle = '#c8a96e';
   ctx.font = 'bold 9px monospace';
-  ctx.fillText('GRENADES', gx, gy);
+  ctx.fillText('[G] GRENADES', gx, gy);
 
   for (let i = 0; i < player.maxGrenades; i++) {
     const cx = gx + i * 16 + 6;
@@ -207,10 +228,24 @@ function drawDamageFlash() {
 function drawCrosshair() {
   const ctx = hudCtx;
   const cx = SCREEN_W / 2, cy = SCREEN_H / 2;
-  // Tommy gun has wider crosshair to indicate spread
   const gap = player.weapon === 'tommy' ? 5 : 3;
   const len = 8;
-  ctx.strokeStyle = 'rgba(200,170,110,0.6)';
+
+  // Hit marker: red X flash when bullet connects
+  if (player.hitMarker > 0) {
+    const alpha = player.hitMarker / 0.25;
+    ctx.strokeStyle = `rgba(255,60,30,${alpha})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy - 6); ctx.lineTo(cx + 6, cy + 6);
+    ctx.moveTo(cx + 6, cy - 6); ctx.lineTo(cx - 6, cy + 6);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+
+  ctx.strokeStyle = player.hitMarker > 0
+    ? `rgba(255,100,50,${player.hitMarker / 0.25 * 0.8})`
+    : 'rgba(200,170,110,0.6)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(cx - gap - len, cy); ctx.lineTo(cx - gap, cy);
@@ -218,6 +253,21 @@ function drawCrosshair() {
   ctx.moveTo(cx, cy - gap - len); ctx.lineTo(cx, cy - gap);
   ctx.moveTo(cx, cy + gap);       ctx.lineTo(cx, cy + gap + len);
   ctx.stroke();
+}
+
+function drawHitFlash() {
+  if (player.hitMarker <= 0) return;
+  const ctx = hudCtx;
+  const alpha = (player.hitMarker / 0.25) * 0.12;
+  // Subtle edge pulse — warm orange tint
+  const grad = ctx.createRadialGradient(
+    SCREEN_W/2, SCREEN_H/2, SCREEN_H * 0.1,
+    SCREEN_W/2, SCREEN_H/2, SCREEN_H * 0.75
+  );
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, `rgba(220,120,20,${alpha})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
 }
 
 function drawVignette() {
@@ -236,9 +286,11 @@ function drawHud(showMap) {
   drawVignette();
   drawExplosionFlash();
   drawDamageFlash();
+  drawHitFlash();
   drawCrosshair();
   drawWeapon();
   drawHealthBar();
+  drawArmorBar();
   drawAmmoCounter();
   drawGrenadeCounter();
   drawWeaponSelector();

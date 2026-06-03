@@ -12,6 +12,7 @@ function init() {
   initPlayer();
   initEnemies();
   initGrenades();
+  initPickups();
 
   document.addEventListener('keydown', e => {
     if (e.code === 'KeyM') showMinimap = !showMinimap;
@@ -43,6 +44,7 @@ function restartGame() {
   initPlayer();
   initEnemies();
   initGrenades();
+  initPickups();
   gameState = 'playing';
   canvas.requestPointerLock();
   lastTime = performance.now();
@@ -64,6 +66,7 @@ function loop(ts) {
   updatePlayer(dt);
   updateEnemies(dt);
   updateGrenades(dt);
+  updatePickups();
 
   if (player.dead && gameState === 'playing') {
     gameState = 'dead';
@@ -80,6 +83,7 @@ function loop(ts) {
   castWalls();
   renderSprites(renderImgData, zBuffer);
   renderGrenadeSprites(renderImgData, zBuffer);
+  renderPickupSprites(renderImgData, zBuffer);
   flushFrame();
   drawHud(showMinimap);
 }
