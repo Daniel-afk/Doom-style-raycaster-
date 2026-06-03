@@ -30,6 +30,8 @@ const player = {
   muzzleFlash: 0,
   dead: false,
   damageFlash: 0,
+  shakeTimer: 0,
+  shakeAmount: 0,
   hitMarker: 0,   // flash when bullet connects with enemy
 };
 
@@ -54,6 +56,8 @@ function initPlayer() {
   player.muzzleFlash = 0;
   player.dead = false;
   player.damageFlash = 0;
+  player.shakeTimer = 0;
+  player.shakeAmount = 0;
   player.hitMarker = 0;
 
   document.addEventListener('keydown', e => {
@@ -155,6 +159,7 @@ function updatePlayer(dt) {
   player.shootCooldown = Math.max(0, player.shootCooldown - dt);
   player.muzzleFlash   = Math.max(0, player.muzzleFlash - dt);
   player.damageFlash   = Math.max(0, player.damageFlash - dt);
+  player.shakeTimer    = Math.max(0, player.shakeTimer - dt);
   player.hitMarker     = Math.max(0, player.hitMarker - dt);
 
   // Rotation

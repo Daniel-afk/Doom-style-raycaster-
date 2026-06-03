@@ -99,7 +99,9 @@ function updateEnemies(dt) {
           player.health -= dmg - player.armor;
           player.armor = 0;
         }
-        player.damageFlash = 0.18;
+        player.damageFlash = 0.45;
+        player.shakeTimer  = 0.25;
+        player.shakeAmount = 4;
         if (player.health <= 0) {
           player.health = 0;
           player.dead = true;

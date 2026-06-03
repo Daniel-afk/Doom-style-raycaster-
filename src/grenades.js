@@ -69,7 +69,9 @@ function explodeGrenade(g) {
   if (pdist < GRENADE_RADIUS) {
     const dmg = 60 * (1 - pdist / GRENADE_RADIUS);
     player.health = Math.max(0, player.health - dmg);
-    player.damageFlash = 0.35;
+    player.damageFlash = 0.6;
+    player.shakeTimer  = 0.45;
+    player.shakeAmount = 9;
     if (player.health <= 0) player.dead = true;
   }
 }

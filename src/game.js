@@ -68,6 +68,16 @@ function loop(ts) {
   updateGrenades(dt);
   updatePickups();
 
+  // Screen shake: offset canvas via CSS transform while shakeTimer is active
+  if (player.shakeTimer > 0) {
+    const intensity = (player.shakeTimer / 0.45) * player.shakeAmount;
+    const sx = (Math.random() - 0.5) * 2 * intensity;
+    const sy = (Math.random() - 0.5) * 2 * intensity;
+    canvas.style.transform = `translate(${sx}px, ${sy}px)`;
+  } else {
+    canvas.style.transform = '';
+  }
+
   if (player.dead && gameState === 'playing') {
     gameState = 'dead';
     setTimeout(() => showScreen('deathScreen'), 600);

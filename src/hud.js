@@ -218,11 +218,47 @@ function drawExplosionFlash() {
 }
 
 function drawDamageFlash() {
-  if (player.damageFlash <= 0) return;
   const ctx = hudCtx;
-  const alpha = (player.damageFlash / 0.35) * 0.35;
-  ctx.fillStyle = `rgba(180,20,20,${alpha})`;
-  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  const now = performance.now();
+
+  // Blood-edge vignette when hit
+  if (player.damageFlash > 0) {
+    const t = player.damageFlash / 0.45;
+
+    // Outer ring — heavy red at edges
+    const outerGrad = ctx.createRadialGradient(
+      SCREEN_W/2, SCREEN_H/2, SCREEN_H * 0.15,
+      SCREEN_W/2, SCREEN_H/2, SCREEN_H * 0.95
+    );
+    outerGrad.addColorStop(0,   `rgba(140,0,0,0)`);
+    outerGrad.addColorStop(0.6, `rgba(160,0,0,${t * 0.35})`);
+    outerGrad.addColorStop(1,   `rgba(200,0,0,${t * 0.85})`);
+    ctx.fillStyle = outerGrad;
+    ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+
+    // Central wash at peak (first ~30% of flash duration)
+    if (t > 0.7) {
+      ctx.fillStyle = `rgba(160,0,0,${(t - 0.7) / 0.3 * 0.28})`;
+      ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+    }
+  }
+
+  // Low-health persistent pulse: pulsing red border below 30 HP
+  if (player.health > 0 && player.health < 30) {
+    const urgency = 1 - player.health / 30;           // 0→1 as HP drops
+    const speed   = 2 + urgency * 5;                  // heartbeat speeds up
+    const pulse   = Math.pow(Math.sin(now * 0.001 * speed * Math.PI), 2);
+    const alpha   = pulse * urgency * 0.55;
+
+    const pulseGrad = ctx.createRadialGradient(
+      SCREEN_W/2, SCREEN_H/2, SCREEN_H * 0.25,
+      SCREEN_W/2, SCREEN_H/2, SCREEN_H * 1.0
+    );
+    pulseGrad.addColorStop(0, 'rgba(120,0,0,0)');
+    pulseGrad.addColorStop(1, `rgba(200,0,0,${alpha})`);
+    ctx.fillStyle = pulseGrad;
+    ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  }
 }
 
 function drawCrosshair() {
