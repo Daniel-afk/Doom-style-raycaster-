@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Great War · 1914</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="container">
+    <canvas id="gameCanvas" width="480" height="320"></canvas>
+    <div id="overlay" class="screen active">
+      <div class="title-box">
+        <div class="title-ornament">✦ ✦ ✦</div>
+        <h1>THE GREAT WAR</h1>
+        <div class="title-year">1914 — 1918</div>
+        <div class="title-ornament">✦ ✦ ✦</div>
+        <p class="subtitle">A RAYCASTER IN THE TRENCHES</p>
+        <p class="instructions">
+          WASD · MOVE &nbsp;|&nbsp; MOUSE · LOOK &nbsp;|&nbsp; CLICK / SPACE · FIRE<br>
+          1 · RIFLE &nbsp;|&nbsp; 2 · TOMMY GUN &nbsp;|&nbsp; G · GRENADE<br>
+          M · MINIMAP &nbsp;|&nbsp; R · RESTART
+        </p>
+        <p class="start-prompt">CLICK TO ENTER THE TRENCHES</p>
+      </div>
+    </div>
+    <div id="deathScreen" class="screen">
+      <div class="title-box">
+        <div class="title-ornament">† † †</div>
+        <h1>FALLEN IN THE TRENCHES</h1>
+        <p class="start-prompt">PRESS R TO TRY AGAIN</p>
+      </div>
+    </div>
+    <div id="victoryScreen" class="screen">
+      <div class="title-box">
+        <div class="title-ornament">★ ★ ★</div>
+        <h1>SECTOR CLEARED</h1>
+        <p class="subtitle">THE TRENCH IS YOURS</p>
+        <p class="start-prompt">PRESS R TO PLAY AGAIN</p>
+      </div>
+    </div>
+  </div>
+  <script src="src/map.js"></script>
+  <script src="src/grenades.js"></script>
+  <script src="src/pickups.js"></script>
+  <script src="src/textures.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/enemies.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/raycaster.js"></script>
+  <script src="src/hud.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
